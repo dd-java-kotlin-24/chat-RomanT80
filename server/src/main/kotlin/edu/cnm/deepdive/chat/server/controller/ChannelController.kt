@@ -1,6 +1,7 @@
 package edu.cnm.deepdive.chat.server.controller
 
 import edu.cnm.deepdive.chat.server.model.entity.Channel
+import edu.cnm.deepdive.chat.server.service.ChannelService
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -16,9 +17,13 @@ import java.util.UUID
 
 @RestController
 @RequestMapping("channels")
-class ChannelController {
+class ChannelController(private val service: ChannelService) {
 
-    // TODO: Add properties w/ constructor parameters for a channel service
+    @GetMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
+    open fun get(key: UUID) : Channel {
+
+    }
+
     @GetMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     open fun list(): List<Channel>{
         TODO("Not yet implemented")
