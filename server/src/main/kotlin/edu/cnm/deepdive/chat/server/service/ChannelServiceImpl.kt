@@ -10,6 +10,10 @@ import java.util.UUID
 @Service
 class ChannelServiceImpl(private val repository: ChannelRepository) : ChannelService {
 
+    override fun get(key: UUID): Channel =
+        repository.getChannelByExternalKey(key)
+            ?: throw NoSuchElementException("Channel $key does not exist")
+
     override fun list(): List<Channel> =
         repository.getChannelsByOrderByNameAsc().sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
 
@@ -17,8 +21,7 @@ class ChannelServiceImpl(private val repository: ChannelRepository) : ChannelSer
 
     @Transactional(isolation = Isolation.SERIALIZABLE)
     override fun update(key: UUID, channel: Channel): Channel {
-        val existing = repository.getChannelByExternalKey(key)
-            ?: throw NoSuchElementException("Channel $key does not exist")
+        val existing = get(key)
         existing.name = channel.name
         existing.description = channel.description
         return repository.save(existing)
@@ -26,8 +29,7 @@ class ChannelServiceImpl(private val repository: ChannelRepository) : ChannelSer
 
     @Transactional(isolation = Isolation.SERIALIZABLE)
     override fun delete(key: UUID) {
-        val existing = repository.getChannelByExternalKey(key)
-            ?: throw NoSuchElementException("Channel $key does not exist")
+        val existing = get(key)
         repository.delete(existing)
     }
 }

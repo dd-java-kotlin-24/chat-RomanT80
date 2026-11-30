@@ -20,6 +20,24 @@ class ChannelServiceImplTest {
     private val key = UUID.randomUUID()
 
     @Test
+    fun `get returns the channel with the requested key`() {
+        val channel = Channel("General")
+        `when`(repository.getChannelByExternalKey(key)).thenReturn(channel)
+
+        assertSame(channel, service.get(key))
+        verify(repository).getChannelByExternalKey(key)
+        verifyNoMoreInteractions(repository)
+    }
+
+    @Test
+    fun `get throws when the key is missing`() {
+        assertThrows(NoSuchElementException::class.java) { service.get(key) }
+
+        verify(repository).getChannelByExternalKey(key)
+        verifyNoMoreInteractions(repository)
+    }
+
+    @Test
     fun `list orders channels by name ignoring case`() {
         val alpha = Channel("alpha")
         val beta = Channel("Beta")
