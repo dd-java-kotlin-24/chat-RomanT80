@@ -9,17 +9,21 @@ import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.PrePersist
+import java.time.Instant
 import java.util.UUID
-import kotlin.time.Instant
+
 
 @Entity
 class Message(
     @Column(nullable = false, updatable = false)
-    var text: String,
+    var sender: String,
+    @Column(nullable = false, updatable = false)
     var content: String,
 ) {
+
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
+    @Column(nullable = false, updatable = false)
     var id: Long? = null
 
     @Column(nullable = false, updatable = false, unique = true)
