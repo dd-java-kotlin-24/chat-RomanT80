@@ -1,5 +1,7 @@
 package edu.cnm.deepdive.chat.server.model.entity
 
+import com.fasterxml.jackson.annotation.JsonIgnore
+import com.fasterxml.jackson.annotation.JsonProperty
 import jakarta.persistence.CascadeType
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
@@ -33,13 +35,16 @@ class Channel (
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "channel_id", nullable = false, updatable = false)
+    @JsonIgnore
     var id: Long? = null
 
     @Column(nullable = false, updatable = false, unique = true)
+    @JsonProperty(value = "key", access = JsonProperty.Access.READ_ONLY)
     var externalKey: UUID? = null
 
     @Column(nullable = false, updatable = false)
     @CreationTimestamp
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     open var createdAt: Instant? = null
 
     @OneToMany(
@@ -49,9 +54,11 @@ class Channel (
         orphanRemoval = true
     )
     @OrderBy("stored ASC")
+    @JsonIgnore
     private val _messages: MutableList<Message> = mutableListOf()
 
     val messages: List<Message>
+        @JsonIgnore
         get() = _messages.toList()
 
     @PrePersist
