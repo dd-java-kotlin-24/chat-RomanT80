@@ -75,8 +75,9 @@ nbdist/
 
 .gradle/
 build/
-local.properties
-
+*local.properties
+*Local.yaml
+*Local.yml
 !**/src/main/**/build/
 !**/src/test/**/build/
 !gradle/wrapper/gradle-wrapper.jar
