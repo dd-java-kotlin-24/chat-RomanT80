@@ -1,4 +1,4 @@
-package edu.cnm.deepdive.chat.client.model.auth
+package edu.cnm.deepdive.chat.client.service.auth
 
 import android.util.Base64
 import jakarta.inject.Inject

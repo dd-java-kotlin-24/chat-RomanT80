@@ -6,13 +6,11 @@ import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
-import androidx.credentials.GetCredentialResponse
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import dagger.hilt.android.qualifiers.ApplicationContext
 import edu.cnm.deepdive.chat.client.R
 import edu.cnm.deepdive.chat.client.model.auth.AuthCredential
-import edu.cnm.deepdive.chat.client.model.auth.TokenParser
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 
