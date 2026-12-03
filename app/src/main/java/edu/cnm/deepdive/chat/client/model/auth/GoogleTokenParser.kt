@@ -1,9 +1,10 @@
 package edu.cnm.deepdive.chat.client.model.auth
 
 import android.util.Base64
+import jakarta.inject.Inject
 import org.json.JSONObject
 
-class GoogleTokenParser : TokenParser {
+class GoogleTokenParser @Inject constructor() : TokenParser {
     override fun extractSubject(token: String): String {
         return extract(token).getString("sub")
     }
