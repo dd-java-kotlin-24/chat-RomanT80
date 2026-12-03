@@ -6,6 +6,7 @@ import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -70,7 +71,7 @@ class GoggleAuthRepository @Inject constructor(
             throw IllegalStateException("Credential is not a Google ID token credential")
             }
 
-        } catch (e: Exception) {
+        } catch (e: NoCredentialException) {
             throw AuthRepository.SignInRequired("Sign-in required", e)
 
         }
