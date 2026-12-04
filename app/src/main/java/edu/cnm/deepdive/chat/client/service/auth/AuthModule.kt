@@ -14,13 +14,9 @@ interface AuthModule {
 
     @Binds
     @Singleton
-    fun bindSessionManager(implementation: SessionManagerImpl): SessionManager
-
-    @Binds
-    @Singleton
     fun bindAuthRepository(implementation: GoggleAuthRepository): AuthRepository
 
     @Binds
     @Singleton
-    fun bindAuthRepository(implementation: GoogleTokenParser): TokenParser
+    fun bindTokenParser(implementation: GoogleTokenParser): TokenParser
 }

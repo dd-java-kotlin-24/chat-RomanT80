@@ -5,9 +5,11 @@ import edu.cnm.deepdive.chat.client.model.domain.User
 
 sealed interface SessionState {
 
-    data object SignedOut: SessionState
+    data object SignedOut : SessionState
+
     data class SignedIn(
         val user: User,
-        val credential: AuthCredential
-    ): SessionState
+        val credential: AuthCredential,
+    ) : SessionState
+
 }

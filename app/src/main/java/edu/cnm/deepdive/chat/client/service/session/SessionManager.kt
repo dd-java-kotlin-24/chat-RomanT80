@@ -7,39 +7,41 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * Coordinates authentication session state and token-backed access to authenticated services.
  */
-
 interface SessionManager {
 
     /**
-     * Emits the current signed-in  or signed-out session snapshot
+     * Emits the current signed-in or signed-out session snapshot.
      */
-
     val state: StateFlow<SessionState>
 
     /**
-     * The currently signed-in user, if any.
+     * Returns the current signed-in [User], if any.
      */
     val currentUser: User?
 
     /**
-     * Establishes a session using silent sign-in when possible, falling back to
-     * interactive sign-in when necessary.
+     * Establishes a session using silent sign-in when possible, falling back to interactive
+     * sign-in.
      *
-     * @return the signed-in user. associated with the session.
+     * @param activity the host [Activity] required by the auth implementation.
+     * @return the authenticated [User] associated with the current session.
      */
-
     suspend fun signIn(activity: Activity): User
 
     /**
-     * Returns a valid bearer authorization token for the current session.
+     * Returns a valid bearer authorization header for the current session, refreshing the token if
+     * required.
      *
-     * @param activity Activity instance used to launch sign-in flow, if necessary.
-     * @return bearer authorization token.
+     * @param activity the host [Activity] required if token refresh needs user-visible credential
+     * acquisition.
+     * @return an "Authorization" header value including the "Bearer" prefix and the current ID
+     * token.
      */
     suspend fun getAuthorizationHeader(activity: Activity): String
 
     /**
-     * Terminates the current session.
+     * Clears the current session and any backing provider credential state.
      */
     suspend fun signOut()
+
 }

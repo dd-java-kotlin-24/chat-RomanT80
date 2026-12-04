@@ -5,66 +5,58 @@ import edu.cnm.deepdive.chat.client.model.domain.User
 import edu.cnm.deepdive.chat.client.service.auth.AuthRepository
 import edu.cnm.deepdive.chat.client.service.auth.TokenParser
 import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+@Singleton
 class SessionManagerImpl @Inject constructor(
     private val authRepository: AuthRepository,
     private val tokenParser: TokenParser,
 ) : SessionManager {
 
     private val sessionMutex = Mutex()
-    private val sessionState = MutableStateFlow<SessionState>(SessionState.SignedOut)
+    private val mutableState = MutableStateFlow<SessionState>(SessionState.SignedOut)
 
-    override val state: StateFlow<SessionState> = sessionState.asStateFlow()
+    override val state: StateFlow<SessionState> = mutableState.asStateFlow()
 
     override val currentUser: User?
         get() = (state.value as? SessionState.SignedIn)?.user
 
-    override suspend fun signIn(activity: Activity): User = sessionMutex.withLock {
-        val credential = try {
-            authRepository.signInQuickly(activity)
-        } catch (_: AuthRepository.SignInRequiredException) {
-            authRepository.signIn(activity)
+    override suspend fun signIn(activity: Activity): User =
+        sessionMutex.withLock {
+            val credential = try {
+                authRepository.signInQuickly(activity)
+            } catch (_: AuthRepository.SignInRequiredException) {
+                authRepository.signIn(activity)
+            }
+            val user = User(
+                displayName = tokenParser.extractName(credential.idToken),
+                avatar = tokenParser.extractAvatarUrl(credential.idToken),
+            )
+            mutableState.value = SessionState.SignedIn(user, credential)
+            user
         }
 
-        val user = User(
-            key = null,
-            displayName = tokenParser.extractName(credential.idToken),
-            avatar = tokenParser.extractAvatarUrl(credential.idToken),
-        )
-        sessionState.value = SessionState.SignedIn(user, credential)
-        user
-    }
-
-    override suspend fun getAuthorizationHeader(activity: Activity): String = sessionMutex.withLock {
-        val session = state.value as? SessionState.SignedIn
-            ?: throw signInRequired("No active session")
-
-        val credential = if (tokenParser.isExpired(session.credential.idToken)) {
-            val refreshed = authRepository.refreshToken(activity, session.credential)
-            if (refreshed.subject != session.credential.subject) {
-                throw signInRequired("The refreshed credential belongs to a different account")
+    override suspend fun getAuthorizationHeader(activity: Activity): String =
+        sessionMutex.withLock {
+            val session = checkNotNull(state.value as? SessionState.SignedIn) {
+                "An active session is required"
             }
-            if (tokenParser.isExpired(refreshed.idToken)) {
-                throw signInRequired("The refreshed credential is unusable")
+            val credential = authRepository.refreshToken(activity, session.credential)
+            check(credential.subject == session.credential.subject) {
+                "Refreshed credential belongs to a different account"
             }
-            sessionState.value = session.copy(credential = refreshed)
-            refreshed
-        } else {
-            session.credential
+            mutableState.value = session.copy(credential = credential)
+            "Bearer ${credential.idToken}"
         }
-        "Bearer ${credential.idToken}"
-    }
 
     override suspend fun signOut() = sessionMutex.withLock {
-        sessionState.value = SessionState.SignedOut
-        authRepository.signout()
+        mutableState.value = SessionState.SignedOut
+        authRepository.signOut()
     }
 
-    private fun signInRequired(reason: String): AuthRepository.SignInRequiredException =
-        AuthRepository.SignInRequiredException("Sign-in required", IllegalStateException(reason))
 }

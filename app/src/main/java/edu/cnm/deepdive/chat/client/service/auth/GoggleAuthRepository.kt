@@ -14,6 +14,7 @@ import edu.cnm.deepdive.chat.client.R
 import edu.cnm.deepdive.chat.client.model.auth.AuthCredential
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import kotlinx.coroutines.CancellationException
 
 @Singleton
 class GoggleAuthRepository @Inject constructor(
@@ -43,7 +44,7 @@ class GoggleAuthRepository @Inject constructor(
    }
     }
 
-    override suspend fun signout() {
+    override suspend fun signOut() {
         credentialManager.clearCredentialState(ClearCredentialStateRequest())
     }
 
@@ -70,6 +71,9 @@ class GoggleAuthRepository @Inject constructor(
             } else {
             throw IllegalStateException("Credential is not a Google ID token credential")
             }
+
+        } catch (e: CancellationException) {
+            throw e
 
         } catch (e: NoCredentialException) {
             throw AuthRepository.SignInRequiredException("Sign-in required", e)
