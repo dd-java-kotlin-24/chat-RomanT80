@@ -75,8 +75,9 @@ nbdist/
 
 .gradle/
 build/
-local.properties
-
+*local.properties
+*Local.yaml
+*Local.yml
 !**/src/main/**/build/
 !**/src/test/**/build/
 !gradle/wrapper/gradle-wrapper.jar
@@ -93,8 +94,7 @@ HELP.md
 
 
 ### Database ###
-
-# TODO Add data directory to this in JDBC/JPA/Spring Data projects with embedded databases!
+db/
 # TODO Add database log files located outside the data directory in JDBC/JPA/Spring Data projects!
 
 
