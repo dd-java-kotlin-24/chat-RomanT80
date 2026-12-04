@@ -27,7 +27,7 @@ class SessionManagerImpl @Inject constructor(
     override suspend fun signIn(activity: Activity): User = sessionMutex.withLock {
         val credential = try {
             authRepository.signInQuickly(activity)
-        } catch (_: AuthRepository.SignInRequired) {
+        } catch (_: AuthRepository.SignInRequiredException) {
             authRepository.signIn(activity)
         }
 
@@ -65,6 +65,6 @@ class SessionManagerImpl @Inject constructor(
         authRepository.signout()
     }
 
-    private fun signInRequired(reason: String): AuthRepository.SignInRequired =
-        AuthRepository.SignInRequired("Sign-in required", IllegalStateException(reason))
+    private fun signInRequired(reason: String): AuthRepository.SignInRequiredException =
+        AuthRepository.SignInRequiredException("Sign-in required", IllegalStateException(reason))
 }

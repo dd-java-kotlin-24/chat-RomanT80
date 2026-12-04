@@ -72,7 +72,7 @@ class GoggleAuthRepository @Inject constructor(
             }
 
         } catch (e: NoCredentialException) {
-            throw AuthRepository.SignInRequired("Sign-in required", e)
+            throw AuthRepository.SignInRequiredException("Sign-in required", e)
 
         }
 
