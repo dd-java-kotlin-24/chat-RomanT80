@@ -8,7 +8,7 @@ interface ChatApi {
 
     // TODO: Add abstract functions for communicating with Chat web service.
 
-    @GET("chat/channels")
+    @GET("channels")
     suspend fun getChannels(@Header("Authorization") bearerToken: String): List<Channel>
 
 }
